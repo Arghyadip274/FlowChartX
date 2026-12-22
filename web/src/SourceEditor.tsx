@@ -6,9 +6,10 @@ interface Props {
   saved: string;
   onPreview: (svg?: string) => void;
   onSave: (source: string) => Promise<void>;
+  onClose: () => void;
 }
 
-export function SourceEditor({ saved, onPreview, onSave }: Props) {
+export function SourceEditor({ saved, onPreview, onSave, onClose }: Props) {
   const [source, setSource] = useState(saved);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -35,13 +36,17 @@ export function SourceEditor({ saved, onPreview, onSave }: Props) {
   };
 
   return (
-    <div className="editor">
-      <CodeMirror value={source} height="100%" onChange={setSource} />
-      {error && <pre className="error">{error}</pre>}
+    <section className="panel editor" aria-label="PlantUML source">
+      <div className="panel-head">
+        <h2>PlantUML source</h2>
+        <button onClick={onClose}>Close</button>
+      </div>
+      <CodeMirror className="code" value={source} height="100%" theme="none" onChange={setSource} />
+      {error && <pre className="note error" role="alert">{error}</pre>}
       <div className="row">
-        <button className="primary" disabled={busy || source === saved} onClick={save}>Save</button>
+        <button className="solid" disabled={busy || source === saved} onClick={save}>{busy ? 'Saving' : 'Save source'}</button>
         <button disabled={source === saved} onClick={() => setSource(saved)}>Revert</button>
       </div>
-    </div>
+    </section>
   );
 }
