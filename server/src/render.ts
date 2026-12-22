@@ -2,7 +2,27 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const JAR = fileURLToPath(new URL('../../tools/plantuml.jar', import.meta.url));
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = Number(process.env.RENDER_TIMEOUT_MS) || 30_000;
+const MAX_HEAP = process.env.RENDER_MAX_HEAP;
+
+/** Runs at most `max` tasks at once; the rest wait their turn. */
+export function limiter(max: number) {
+  let active = 0;
+  const waiting: (() => void)[] = [];
+  return async <T>(task: () => Promise<T>): Promise<T> => {
+    if (active >= max) await new Promise<void>((resolve) => waiting.push(resolve));
+    else active++;
+    try { return await task(); }
+    finally {
+      // Hand the slot straight to the next in line, or free it.
+      const next = waiting.shift();
+      if (next) next(); else active--;
+    }
+  };
+}
+
+// Every render is its own Java process, so this bounds memory use.
+const inTurn = limiter(Number(process.env.RENDER_CONCURRENCY) || 2);
 
 export class RenderError extends Error {}
 
@@ -22,12 +42,14 @@ function allowMixing(source: string): string {
 }
 
 function run(source: string, format: 'svg' | 'png'): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
+  return inTurn(() => new Promise((resolve, reject) => {
     // SANDBOX blocks file and network access from AI- or user-written source.
     const child = spawn('java', [
+      // Short-lived process: favour a fast start over peak speed.
+      '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', ...(MAX_HEAP ? [`-Xmx${MAX_HEAP}`] : []),
       '-Djava.awt.headless=true', '-DPLANTUML_SECURITY_PROFILE=SANDBOX', '-DPLANTUML_LIMIT_SIZE=16384',
       '-jar', JAR, `-t${format}`, '-pipe', '-charset', 'UTF-8',
-    ], { env: { ...process.env, PLANTUML_SECURITY_PROFILE: 'SANDBOX', GROQ_API_KEY: '' } });
+    ], { env: { ...process.env, PLANTUML_SECURITY_PROFILE: 'SANDBOX', GROQ_API_KEY: '', APP_PASSWORD: '' } });
     const out: Buffer[] = [];
     let err = '';
     const timer = setTimeout(() => { child.kill(); reject(new RenderError('Rendering timed out')); }, TIMEOUT_MS);
@@ -41,7 +63,7 @@ function run(source: string, format: 'svg' | 'png'): Promise<Buffer> {
       else reject(new RenderError(err.trim() || `PlantUML exited with code ${code}`));
     });
     child.stdin.end(source, 'utf8');
-  });
+  }));
 }
 
 export const renderSvg = async (source: string) => (await run(normalizeSource(source), 'svg')).toString('utf8');

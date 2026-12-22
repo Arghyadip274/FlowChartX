@@ -7,10 +7,12 @@ import {
   DIAGRAM_TYPES, SystemModel, affectedDiagrams, diagramType, findElements, modelProblems, type Project,
 } from '@fcx/shared';
 import { extractModel, generateDiagram } from '../src/generate.ts';
+import express from 'express';
+import { checkAccess, requirePassword } from '../src/access.ts';
 import { compactModel, viewOf } from '../src/compact.ts';
 import { groqLlm, strictSchema, type Llm } from '../src/llm.ts';
 import { ModelPatch, applyPatch } from '../src/patch.ts';
-import { RenderError, normalizeSource, renderSvg, svgLabels } from '../src/render.ts';
+import { RenderError, limiter, normalizeSource, renderSvg, svgLabels } from '../src/render.ts';
 import { createStore } from '../src/store.ts';
 
 const el = (id: string, name: string, kind: SystemModel['elements'][number]['kind'] = 'component') =>
@@ -182,5 +184,43 @@ describe('diagram views', () => {
 
   it('renders classes mixed with components', async () => {
     await expect(renderSvg('class "Order" as o\ncomponent "Order Service" as os\nos --> o')).resolves.toContain('<svg');
+  });
+});
+
+describe('hosting', () => {
+  it('refuses to start on a network without a long password', () => {
+    expect(() => checkAccess('127.0.0.1', undefined)).not.toThrow();
+    expect(() => checkAccess('0.0.0.0', undefined)).toThrow('APP_PASSWORD');
+    expect(() => checkAccess('0.0.0.0', 'short')).toThrow('APP_PASSWORD');
+    expect(() => checkAccess('0.0.0.0', 'long enough value')).not.toThrow();
+  });
+
+  it('lets in only the right password', async () => {
+    const app = express().use(requirePassword('correct:horse é', 0)).get('/', (_req, res) => { res.send('in'); });
+    const server = app.listen(0, '127.0.0.1');
+    await new Promise((r) => server.once('listening', r));
+    const url = `http://127.0.0.1:${(server.address() as { port: number }).port}/`;
+    const status = async (value?: string) =>
+      (await fetch(url, value === undefined ? {} : { headers: { Authorization: `Basic ${Buffer.from(value).toString('base64')}` } })).status;
+    expect(await status()).toBe(401);
+    expect(await status('me:wrong')).toBe(401);
+    expect(await status('')).toBe(401);
+    expect(await status('me:correct:horse é')).toBe(200);
+    server.close();
+  });
+
+  it('runs a limited number of tasks at once, even after failures', async () => {
+    const run = limiter(2);
+    let active = 0;
+    let peak = 0;
+    const results = await Promise.allSettled([1, 2, 3, 4, 5, 6].map((n) => run(async () => {
+      peak = Math.max(peak, ++active);
+      await new Promise((r) => setTimeout(r, 5));
+      active--;
+      if (n % 2) throw new Error('x');
+      return n;
+    })));
+    expect(peak).toBe(2);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(3);
   });
 });

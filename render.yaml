@@ -1,0 +1,13 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: flowchartx
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      # sync: false makes Render ask for the value, so it is never stored in this repo.
+      - key: GROQ_API_KEY
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
