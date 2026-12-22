@@ -1,0 +1,9 @@
+@startuml
+component "Mobile App" as app
+component "Order Service" as os
+component "Payment Service" as ps
+database "Order Database" as db
+app --> os : REST
+os --> ps : charge
+os --> db
+@enduml

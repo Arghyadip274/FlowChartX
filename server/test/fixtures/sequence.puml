@@ -1,0 +1,11 @@
+@startuml
+actor "Customer" as c
+participant "Order Service" as os
+participant "Payment Service" as ps
+c -> os : place order
+activate os
+os -> ps : charge
+ps --> os : ok
+os --> c : confirmed
+deactivate os
+@enduml

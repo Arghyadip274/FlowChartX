@@ -1,0 +1,7 @@
+@startuml
+object "Customer" as c
+object "Order Service" as os
+object "Payment Service" as ps
+c --> os : 1: place order
+os --> ps : 2: charge
+@enduml

@@ -1,0 +1,10 @@
+@startuml
+class "Customer" as customer {
+  +name: String
+}
+class "Order" as order {
+  +total: Money
+  +place()
+}
+customer "1" --> "*" order : places
+@enduml

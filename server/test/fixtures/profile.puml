@@ -1,0 +1,8 @@
+@startuml
+class "Component" as m <<metaclass>>
+class "Microservice" as s <<stereotype>> {
+  replicas: int
+}
+m <|-- s : extends
+note bottom of s : applied to Order Service
+@enduml

@@ -1,0 +1,7 @@
+@startuml
+object "alice : Customer" as c
+object "o42 : Order" as o {
+  total = 18.50
+}
+c --> o
+@enduml

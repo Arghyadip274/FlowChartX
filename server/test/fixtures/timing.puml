@@ -1,0 +1,10 @@
+@startuml
+concise "Customer" as c
+robust "Order Service" as os
+@0
+c is Browsing
+os is Idle
+@100
+c is Waiting
+os is Processing
+@enduml

@@ -1,0 +1,1 @@
+{"name":"@fcx/web","version":"0.1.0","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build"},"dependencies":{"@uiw/react-codemirror":"^4.25.15","dompurify":"^3.5.2","react":"^19.3.1","react-dom":"^19.3.1"}}

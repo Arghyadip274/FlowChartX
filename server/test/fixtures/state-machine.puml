@@ -1,0 +1,7 @@
+@startuml
+title Order
+[*] --> Placed
+Placed --> Paid : payment ok
+Paid --> Delivered : handover
+Delivered --> [*]
+@enduml

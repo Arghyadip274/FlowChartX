@@ -1,0 +1,8 @@
+@startuml
+start
+:ref: Place order\nCustomer, Order Service;
+if (Paid?) then (yes)
+  :ref: Deliver order\nCourier;
+endif
+stop
+@enduml

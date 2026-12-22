@@ -1,0 +1,12 @@
+@startuml
+|Customer|
+start
+:Choose food;
+|Order Service|
+if (Paid?) then (yes)
+  :Confirm order;
+else (no)
+  :Cancel order;
+endif
+stop
+@enduml

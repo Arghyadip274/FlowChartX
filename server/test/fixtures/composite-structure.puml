@@ -1,0 +1,9 @@
+@startuml
+component "Order Service" as os {
+  portin api
+  component "Cart" as cart
+  component "Checkout" as co
+  api --> cart
+  cart --> co
+}
+@enduml

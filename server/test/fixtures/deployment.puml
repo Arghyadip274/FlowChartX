@@ -1,0 +1,9 @@
+@startuml
+node "App Server" as s {
+  component "Order Service" as os
+}
+node "DB Server" as d {
+  database "Order Database" as db
+}
+os --> db : TCP
+@enduml

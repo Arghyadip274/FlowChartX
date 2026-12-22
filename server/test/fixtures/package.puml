@@ -1,0 +1,9 @@
+@startuml
+package "Ordering" {
+  component "Order Service" as os
+}
+package "Billing" {
+  component "Payment Service" as ps
+}
+os ..> ps
+@enduml

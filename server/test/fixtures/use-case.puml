@@ -1,0 +1,9 @@
+@startuml
+actor "Customer" as customer
+rectangle System {
+  usecase "Place Order" as po
+  usecase "Pay" as pay
+}
+customer --> po
+po ..> pay : <<include>>
+@enduml
