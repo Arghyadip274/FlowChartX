@@ -4,6 +4,12 @@ Describe a system in plain text and get UML diagrams of its architecture. FlowCh
 
 ![A component diagram in FlowChartX, with a panel listing the other diagrams that show the Order Service](docs/screenshot.jpg)
 
+## Watch the video
+
+[![Launch video poster: one sentence, fourteen drawings, every type of UML diagram](brag-output/brag.jpg)](brag-output/brag.mp4)
+
+Click the picture for the 21-second video (with sound). The system in it is a sample, waiting time is cut, and the line-by-line drawing is an effect made for the video.
+
 ## What it does
 
 - **Draws from a description.** "A food delivery app with couriers and live tracking" becomes a model of people, services, data and flows, then diagrams.

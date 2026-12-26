@@ -8,3 +8,5 @@ tools
 server/test
 *.md
 docs
+brag-output
+graphify-out
